@@ -3,18 +3,21 @@ package com.radom07.medicalclinic.controller;
 import com.radom07.medicalclinic.command.CreateUserCommand;
 import com.radom07.medicalclinic.exception.UserAlreadyExistsException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -44,15 +47,16 @@ class UserControllerTest {
                 new UserDto(1L, "Jan", "Kowalski", "jan@test.pl", "jankowalski"),
                 new UserDto(2L, "Anna", "Nowak", "anna@test.pl", "annanowak")
         );
-        when(userService.getUsers()).thenReturn(users);
+        PageDto<UserDto> pageDto = new PageDto<>(users, 0, 20, 2L, 1);
+        when(userService.getUsers(any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$.[0].id").value(1))
-                .andExpect(jsonPath("$.[0].firstName").value("Jan"))
-                .andExpect(jsonPath("$.[1].email").value("anna@test.pl"));
-        verify(userService).getUsers();
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content.[0].id").value(1))
+                .andExpect(jsonPath("$.content.[0].firstName").value("Jan"))
+                .andExpect(jsonPath("$.content.[1].email").value("anna@test.pl"));
+        verify(userService).getUsers(any(Pageable.class));
         verifyNoMoreInteractions(userService);
     }
 
