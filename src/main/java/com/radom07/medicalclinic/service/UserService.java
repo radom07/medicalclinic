@@ -4,11 +4,11 @@ import com.radom07.medicalclinic.command.CreateUserCommand;
 import com.radom07.medicalclinic.exception.UserAlreadyExistsException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
 import com.radom07.medicalclinic.mapper.UserMapper;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -20,9 +20,9 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper mapper;
 
-    public Page<UserDto> getUsers(Pageable pageable) {
-        return userRepository.findAll(pageable)
-                .map(mapper::toDto);
+    public PageDto<UserDto> getUsers(Pageable pageable) {
+        return PageDto.from(userRepository.findAll(pageable)
+                .map(mapper::toDto));
     }
 
     public UserDto getById(Long id) {

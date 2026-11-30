@@ -8,6 +8,7 @@ import com.radom07.medicalclinic.exception.VisitAlreadyBookedException;
 import com.radom07.medicalclinic.exception.VisitNotFoundException;
 import com.radom07.medicalclinic.exception.VisitOverlapException;
 import com.radom07.medicalclinic.mapper.VisitMapper;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.VisitDto;
 import com.radom07.medicalclinic.model.entity.Doctor;
 import com.radom07.medicalclinic.model.entity.Patient;
@@ -18,7 +19,7 @@ import com.radom07.medicalclinic.repository.VisitRepository;
 import com.radom07.medicalclinic.validator.TimeVisitValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,18 +36,9 @@ public class VisitService {
     private final PatientRepository patientRepository;
     private final VisitMapper mapper;
 
-    public Page<VisitDto> getVisitsByCriteria(Long patientId, boolean onlyAvailable, Pageable pageable) {
-        log.info("fetching data visits with criteria: patientId={}, onlyAvailable={}", patientId, onlyAvailable);
-        if (patientId != null && onlyAvailable) {
-            throw new InvalidVisitFilterException();
-        }
-        if (patientId != null) {
-            return visitRepository.findByPatientId(patientId, pageable).map(mapper::toDto);
-        }
-        if (onlyAvailable) {
-            return visitRepository.findByPatientIsNullAndStartTimeAfter(LocalDateTime.now(), pageable).map(mapper::toDto);
-        }
-        return visitRepository.findAll(pageable).map(mapper::toDto);
+    public PageDto<VisitDto> getVisitsByCriteria(Long patientId, boolean available, Pageable pageable) {
+        log.info("fetching data visits with criteria: patientId={}, available={}", patientId, available);
+        return getVisitDtos(patientId, available, pageable);
     }
 
     public VisitDto addVisit(CreateVisitCommand command) {
@@ -77,5 +69,18 @@ public class VisitService {
         VisitDto booked = mapper.toDto(visitRepository.save(visit));
         log.info("Booked visit with id={}", booked.id());
         return booked;
+    }
+
+    private @NonNull PageDto<VisitDto> getVisitDtos(Long patientId, boolean available, Pageable pageable) {
+        if (patientId != null && available) {
+            throw new InvalidVisitFilterException();
+        }
+        if (patientId != null) {
+            return PageDto.from(visitRepository.findByPatientId(patientId, pageable).map(mapper::toDto));
+        }
+        if (available) {
+            return PageDto.from(visitRepository.findByPatientIsNullAndStartTimeAfter(LocalDateTime.now(), pageable).map(mapper::toDto));
+        }
+        return PageDto.from(visitRepository.findAll(pageable).map(mapper::toDto));
     }
 }

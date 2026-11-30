@@ -4,6 +4,7 @@ import com.radom07.medicalclinic.command.ChangePasswordCommand;
 import com.radom07.medicalclinic.command.CreatePatientCommand;
 import com.radom07.medicalclinic.command.UpdatePatientCommand;
 import com.radom07.medicalclinic.model.dto.ErrorMessageDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.PatientDto;
 import com.radom07.medicalclinic.service.PatientService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -44,9 +44,9 @@ public class PatientController {
             @ApiResponse(responseCode = "400", description = "Invalid pagination or sorting parameters")
     })
     @GetMapping
-    public PagedModel<PatientDto> getPatients(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+    public PageDto<PatientDto> getPatients(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
         log.info("Received GET /patients request");
-        return new PagedModel<>(patientService.getPatients(pageable));
+        return patientService.getPatients(pageable);
     }
 
     @Operation(summary = "Get a patient by email", description = "Returns a patient with provided email")

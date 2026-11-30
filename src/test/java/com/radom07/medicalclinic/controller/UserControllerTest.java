@@ -3,13 +3,13 @@ package com.radom07.medicalclinic.controller;
 import com.radom07.medicalclinic.command.CreateUserCommand;
 import com.radom07.medicalclinic.exception.UserAlreadyExistsException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -47,7 +47,8 @@ class UserControllerTest {
                 new UserDto(1L, "Jan", "Kowalski", "jan@test.pl", "jankowalski"),
                 new UserDto(2L, "Anna", "Nowak", "anna@test.pl", "annanowak")
         );
-        when(userService.getUsers(any(Pageable.class))).thenReturn(new PageImpl<>(users));
+        PageDto<UserDto> pageDto = new PageDto<>(users, 0, 20, 2L, 1);
+        when(userService.getUsers(any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/users"))
                 .andExpect(status().isOk())

@@ -6,6 +6,7 @@ import com.radom07.medicalclinic.command.UpdatePatientCommand;
 import com.radom07.medicalclinic.exception.PatientAlreadyExistsException;
 import com.radom07.medicalclinic.exception.PatientNotFoundException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.PatientDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.service.PatientService;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,7 +50,8 @@ class PatientControllerTest {
                 new PatientDto(3L, new UserDto(3L, "Piotr", "Wiśniewski", "piotr@test.pl", "piotrw"),
                         "555666777", LocalDate.of(2020, 1, 15))
         );
-        when(patientService.getPatients(any(Pageable.class))).thenReturn(new PageImpl<>(patients));
+        PageDto<PatientDto> pageDto = new PageDto<>(patients, 0, 20, 2L, 1);
+        when(patientService.getPatients(any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/patients"))
                 .andExpect(status().isOk())

@@ -82,7 +82,7 @@ class PatientServiceTest {
         );
         when(patientRepository.findAll(pageable)).thenReturn(new PageImpl<>(patients));
         // when
-        List<PatientDto> patientsDto = patientService.getPatients(pageable).getContent();
+        List<PatientDto> patientsDto = patientService.getPatients(pageable).content();
         // then
         assertAll(
                 () -> assertEquals(3, patientsDto.size()),

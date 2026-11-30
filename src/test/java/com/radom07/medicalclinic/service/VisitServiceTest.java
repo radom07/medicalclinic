@@ -126,7 +126,7 @@ class VisitServiceTest {
         );
         when(visitRepository.findAll(pageable)).thenReturn(new PageImpl<>(visits));
         // when
-        List<VisitDto> visitsDto = visitService.getVisitsByCriteria(null, false, pageable).getContent();
+        List<VisitDto> visitsDto = visitService.getVisitsByCriteria(null, false, pageable).content();
         // then
         assertAll(
                 () -> assertEquals(2, visitsDto.size()),
@@ -161,7 +161,7 @@ class VisitServiceTest {
         List<Visit> visits = List.of(buildVisit(1L, FUTURE_START, FUTURE_END, doctor, patient));
         when(visitRepository.findByPatientId(patientId, pageable)).thenReturn(new PageImpl<>(visits));
         // when
-        List<VisitDto> visitsDto = visitService.getVisitsByCriteria(patientId, false, pageable).getContent();
+        List<VisitDto> visitsDto = visitService.getVisitsByCriteria(patientId, false, pageable).content();
         // then
         assertAll(
                 () -> assertEquals(1, visitsDto.size()),
@@ -177,7 +177,7 @@ class VisitServiceTest {
     }
 
     @Test
-    void getVisitsByCriteria_OnlyAvailable_ReturnAvailableVisitsDto() {
+    void getVisitsByCriteria_Available_ReturnAvailableVisitsDto() {
         // given
         Pageable pageable = PageRequest.of(0, 10);
         Doctor doctor = buildDoctor(1L, "jan@test.pl", "Jan", "Kowalski", "jankowalski",
@@ -186,7 +186,7 @@ class VisitServiceTest {
         when(visitRepository.findByPatientIsNullAndStartTimeAfter(any(LocalDateTime.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(visits));
         // when
-        List<VisitDto> visitsDto = visitService.getVisitsByCriteria(null, true, pageable).getContent();
+        List<VisitDto> visitsDto = visitService.getVisitsByCriteria(null, true, pageable).content();
         // then
         assertAll(
                 () -> assertEquals(1, visitsDto.size()),
@@ -201,7 +201,7 @@ class VisitServiceTest {
     }
 
     @Test
-    void getVisitsByCriteria_PatientIdAndOnlyAvailable_ThrowsInvalidVisitFilterException() {
+    void getVisitsByCriteria_PatientIdAndAvailable_ThrowsInvalidVisitFilterException() {
         // given
         Pageable pageable = PageRequest.of(0, 10);
         // when
@@ -210,7 +210,7 @@ class VisitServiceTest {
         );
         // then
         assertAll(
-                () -> assertEquals("Cannot filter by patientId and onlyAvailable=true", invalidFilterException.getMessage()),
+                () -> assertEquals("Cannot filter by patientId and available=true", invalidFilterException.getMessage()),
                 () -> assertEquals(HttpStatus.BAD_REQUEST, invalidFilterException.getHttpStatus())
         );
         verifyNoInteractions(visitRepository);

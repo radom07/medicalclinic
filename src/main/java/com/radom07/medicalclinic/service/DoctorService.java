@@ -8,6 +8,7 @@ import com.radom07.medicalclinic.exception.FacilityNotFoundException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
 import com.radom07.medicalclinic.mapper.DoctorMapper;
 import com.radom07.medicalclinic.model.dto.DoctorDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.entity.Doctor;
 import com.radom07.medicalclinic.model.entity.Facility;
 import com.radom07.medicalclinic.model.entity.User;
@@ -16,7 +17,6 @@ import com.radom07.medicalclinic.repository.FacilityRepository;
 import com.radom07.medicalclinic.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,9 +35,9 @@ public class DoctorService {
     private final FacilityRepository facilityRepository;
     private final DoctorMapper mapper;
 
-    public Page<DoctorDto> getDoctors(Pageable pageable) {
-        return doctorRepository.findAll(pageable)
-                .map(mapper::toDto);
+    public PageDto<DoctorDto> getDoctors(Pageable pageable) {
+        return PageDto.from(doctorRepository.findAll(pageable)
+                .map(mapper::toDto));
     }
 
     public DoctorDto getByEmail(String email) {

@@ -78,7 +78,7 @@ class FacilityServiceTest {
         );
         when(facilityRepository.findAll(pageable)).thenReturn(new PageImpl<>(facilities));
         // when
-        List<FacilityDto> facilitiesDto = facilityService.getFacilities(pageable).getContent();
+        List<FacilityDto> facilitiesDto = facilityService.getFacilities(pageable).content();
         // then
         assertAll(
                 () -> assertEquals(2, facilitiesDto.size()),

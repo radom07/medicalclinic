@@ -97,7 +97,7 @@ class DoctorServiceTest {
         List<Doctor> doctors = List.of(firstDoctor, secondDoctor);
         when(doctorRepository.findAll(pageable)).thenReturn(new PageImpl<>(doctors));
         // when
-        List<DoctorDto> doctorsDto = doctorService.getDoctors(pageable).getContent();
+        List<DoctorDto> doctorsDto = doctorService.getDoctors(pageable).content();
         // then
         assertAll(
                 () -> assertEquals(2, doctorsDto.size()),

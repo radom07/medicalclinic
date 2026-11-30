@@ -9,13 +9,13 @@ import com.radom07.medicalclinic.exception.FacilityNotFoundException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
 import com.radom07.medicalclinic.model.Specialization;
 import com.radom07.medicalclinic.model.dto.DoctorDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.service.DoctorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,7 +31,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 
 @WebMvcTest(DoctorController.class)
 @AutoConfigureMockMvc
@@ -53,7 +52,8 @@ class DoctorControllerTest {
                 new DoctorDto(2L, new UserDto(2L, "Anna", "Nowak", "anna@test.pl", "annanowak"),
                         "SURGEON", List.of())
         );
-        when(doctorService.getDoctors(any(Pageable.class))).thenReturn(new PageImpl<>(doctors));
+        PageDto<DoctorDto> pageDto = new PageDto<>(doctors, 0, 20, 2L, 1);
+        when(doctorService.getDoctors(any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/doctors"))
                 .andExpect(status().isOk())

@@ -2,6 +2,7 @@ package com.radom07.medicalclinic.controller;
 
 import com.radom07.medicalclinic.command.CreateUserCommand;
 import com.radom07.medicalclinic.model.dto.ErrorMessageDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -48,9 +48,9 @@ public class UserController {
             @ApiResponse(responseCode = "400", description = "Invalid pagination or sorting parameters")
     })
     @GetMapping
-    public PagedModel<UserDto> getUsers(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+    public PageDto<UserDto> getUsers(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
         log.info("Received GET /users request");
-        return new PagedModel<>(userService.getUsers(pageable));
+        return userService.getUsers(pageable);
     }
 
     @Operation(summary = "Get a user by id", description = "Returns a user with provided id")

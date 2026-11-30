@@ -4,12 +4,12 @@ import com.radom07.medicalclinic.command.CreateFacilityCommand;
 import com.radom07.medicalclinic.exception.FacilityAlreadyExistsException;
 import com.radom07.medicalclinic.exception.FacilityNotFoundException;
 import com.radom07.medicalclinic.model.dto.FacilityDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.service.FacilityService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,7 +50,8 @@ class FacilityControllerTest {
                 new FacilityDto(2L, "Przychodnia Radom", "Radom", "26-600", "Żeromskiego", "5",
                         "483334444", Set.of())
         );
-        when(facilityService.getFacilities(any(Pageable.class))).thenReturn(new PageImpl<>(facilities));
+        PageDto<FacilityDto> pageDto = new PageDto<>(facilities, 0, 20, 2L, 1);
+        when(facilityService.getFacilities(any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/facilities"))
                 .andExpect(status().isOk())

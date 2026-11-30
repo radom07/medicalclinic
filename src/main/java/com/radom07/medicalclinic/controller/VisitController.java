@@ -3,6 +3,7 @@ package com.radom07.medicalclinic.controller;
 import com.radom07.medicalclinic.command.BookVisitCommand;
 import com.radom07.medicalclinic.command.CreateVisitCommand;
 import com.radom07.medicalclinic.model.dto.ErrorMessageDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.VisitDto;
 import com.radom07.medicalclinic.service.VisitService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,15 +49,15 @@ public class VisitController {
             @ApiResponse(responseCode = "400", description = "Invalid filter combination or pagination parameters")
     })
     @GetMapping()
-    public PagedModel<VisitDto> getVisits(
+    public PageDto<VisitDto> getVisits(
             @Parameter(description = "Filter by patient's id")
             @RequestParam(name = "patientId", required = false) Long patientId,
             @Parameter(description = "Set to true to get only available visits")
-            @RequestParam(name = "onlyAvailable", required = false, defaultValue = "false") boolean onlyAvailable,
+            @RequestParam(name = "available", required = false, defaultValue = "false") boolean available,
             @ParameterObject @PageableDefault(size = 20, sort = "startTime") Pageable pageable
     ) {
-        log.info("Received GET /visits request with patientId={}, onlyAvailable={}, pageable={}", patientId, onlyAvailable, pageable);
-        return new PagedModel<>(visitService.getVisitsByCriteria(patientId, onlyAvailable, pageable));
+        log.info("Received GET /visits request with patientId={}, available={}, pageable={}", patientId, available, pageable);
+        return visitService.getVisitsByCriteria(patientId, available, pageable);
     }
 
     @Operation(summary = "Create a new visit", description = "Creates an available visit slot for a doctor")

@@ -62,7 +62,7 @@ public class UserServiceTest {
         );
         when(userRepository.findAll(pageable)).thenReturn(new PageImpl<>(users));
         // when
-        List<UserDto> userDtos = userService.getUsers(pageable).getContent();
+        List<UserDto> userDtos = userService.getUsers(pageable).content();
         // then
         assertAll(
                 () -> assertEquals(2, userDtos.size()),

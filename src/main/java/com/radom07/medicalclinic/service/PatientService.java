@@ -6,6 +6,7 @@ import com.radom07.medicalclinic.exception.PatientAlreadyExistsException;
 import com.radom07.medicalclinic.exception.PatientNotFoundException;
 import com.radom07.medicalclinic.exception.UserNotFoundException;
 import com.radom07.medicalclinic.mapper.PatientMapper;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.PatientDto;
 import com.radom07.medicalclinic.model.entity.Patient;
 import com.radom07.medicalclinic.model.entity.User;
@@ -13,7 +14,6 @@ import com.radom07.medicalclinic.repository.PatientRepository;
 import com.radom07.medicalclinic.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,9 +29,9 @@ public class PatientService {
     private final UserRepository userRepository;
     private final PatientMapper mapper;
 
-    public Page<PatientDto> getPatients(Pageable pageable) {
-        return patientRepository.findAll(pageable)
-                .map(mapper::toDto);
+    public PageDto<PatientDto> getPatients(Pageable pageable) {
+        return PageDto.from(patientRepository.findAll(pageable)
+                .map(mapper::toDto));
     }
 
     public PatientDto getByEmail(String email) {
@@ -62,7 +62,7 @@ public class PatientService {
             throw new PatientNotFoundException("The patient with the provided email address does not exist");
         }
         patientRepository.deleteByUserEmailIgnoreCase(email);
-        log.info("Patient id={} deleted", email);
+        log.info("Patient email={} deleted", email);
     }
 
     @Transactional

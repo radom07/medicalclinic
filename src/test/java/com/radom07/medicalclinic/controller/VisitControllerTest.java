@@ -10,6 +10,7 @@ import com.radom07.medicalclinic.exception.VisitAlreadyBookedException;
 import com.radom07.medicalclinic.exception.VisitNotFoundException;
 import com.radom07.medicalclinic.exception.VisitOverlapException;
 import com.radom07.medicalclinic.model.dto.DoctorDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.model.dto.PatientDto;
 import com.radom07.medicalclinic.model.dto.UserDto;
 import com.radom07.medicalclinic.model.dto.VisitDto;
@@ -18,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -72,8 +72,8 @@ class VisitControllerTest {
                 new VisitDto(1L, START_TIME, END_TIME, buildDoctorDto(), buildPatientDto()),
                 new VisitDto(2L, START_TIME.plusMinutes(30), END_TIME.plusMinutes(30), buildDoctorDto(), null)
         );
-        when(visitService.getVisitsByCriteria(isNull(), eq(false), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(visits));
+        PageDto<VisitDto> pageDto = new PageDto<>(visits, 0, 20, 2L, 1);
+        when(visitService.getVisitsByCriteria(isNull(), eq(false), any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/visits"))
                 .andExpect(status().isOk())
@@ -101,8 +101,8 @@ class VisitControllerTest {
         List<VisitDto> visits = List.of(
                 new VisitDto(1L, START_TIME, END_TIME, buildDoctorDto(), buildPatientDto())
         );
-        when(visitService.getVisitsByCriteria(eq(patientId), eq(false), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(visits));
+        PageDto<VisitDto> pageDto = new PageDto<>(visits, 0, 20, 2L, 1);
+        when(visitService.getVisitsByCriteria(eq(patientId), eq(false), any(Pageable.class))).thenReturn(pageDto);
         // when & then
         mockMvc.perform(get("/visits").param("patientId", "1"))
                 .andExpect(status().isOk())
@@ -115,15 +115,15 @@ class VisitControllerTest {
     }
 
     @Test
-    void getVisits_OnlyAvailable_Response200() throws Exception {
+    void getVisits_Available_Response200() throws Exception {
         // given
         List<VisitDto> visits = List.of(
                 new VisitDto(2L, START_TIME, END_TIME, buildDoctorDto(), null)
         );
-        when(visitService.getVisitsByCriteria(isNull(), eq(true), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(visits));
+        PageDto<VisitDto> pageDto = new PageDto<>(visits, 0, 20, 2L, 1);
+        when(visitService.getVisitsByCriteria(isNull(), eq(true), any(Pageable.class))).thenReturn(pageDto);
         // when & then
-        mockMvc.perform(get("/visits").param("onlyAvailable", "true"))
+        mockMvc.perform(get("/visits").param("available", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].id").value(2))
@@ -134,18 +134,18 @@ class VisitControllerTest {
     }
 
     @Test
-    void getVisits_PatientIdAndOnlyAvailable_Response400() throws Exception {
+    void getVisits_PatientIdAndAvailable_Response400() throws Exception {
         // given
         when(visitService.getVisitsByCriteria(eq(1L), eq(true), any(Pageable.class)))
                 .thenThrow(new InvalidVisitFilterException());
         // when & then
         mockMvc.perform(get("/visits")
                         .param("patientId", "1")
-                        .param("onlyAvailable", "true"))
+                        .param("available", "true"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Cannot filter by patientId and onlyAvailable=true"))
+                .andExpect(jsonPath("$.message").value("Cannot filter by patientId and available=true"))
                 .andExpect(jsonPath("$.path").value("/visits"))
                 .andExpect(jsonPath("$.timestamp").exists());
     }

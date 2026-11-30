@@ -3,6 +3,7 @@ package com.radom07.medicalclinic.controller;
 import com.radom07.medicalclinic.command.CreateFacilityCommand;
 import com.radom07.medicalclinic.model.dto.ErrorMessageDto;
 import com.radom07.medicalclinic.model.dto.FacilityDto;
+import com.radom07.medicalclinic.model.dto.PageDto;
 import com.radom07.medicalclinic.service.FacilityService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -48,9 +48,9 @@ public class FacilityController {
             @ApiResponse(responseCode = "400", description = "Invalid pagination or sorting parameters")
     })
     @GetMapping
-    public PagedModel<FacilityDto> getFacilities(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+    public PageDto<FacilityDto> getFacilities(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
         log.info("Received GET /facilities request");
-        return new PagedModel<>(facilityService.getFacilities(pageable));
+        return facilityService.getFacilities(pageable);
     }
 
     @Operation(summary = "Get a facility by id", description = "Returns a facility with provided id")
